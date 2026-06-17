@@ -1,0 +1,62 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Pitch Detector",
+  "version": "1.0.0",
+  "description": "Real-time pitch detection overlay for YouTube videos",
+  "permissions": [
+    "storage",
+    "tabCapture",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "*://*.youtube.com/*",
+    "https://tfhub.dev/*",
+    "https://storage.googleapis.com/*",
+    "https://cdn.jsdelivr.net/*",
+    "https://raw.githubusercontent.com/*"
+  ],
+  "content_scripts": [
+    {
+      "js": [
+        "assets/index.ts-loader-BOm2S3MI.js"
+      ],
+      "matches": [
+        "*://*.youtube.com/watch*"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "public/icons/icon16.png",
+      "48": "public/icons/icon48.png",
+      "128": "public/icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "service-worker-loader.js",
+    "type": "module"
+  },
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "resources": [
+        "src/offscreen/offscreen.html"
+      ],
+      "use_dynamic_url": false
+    },
+    {
+      "matches": [
+        "*://*.youtube.com/*"
+      ],
+      "resources": [
+        "assets/types-BAnMkyyI.js",
+        "assets/index.ts-Dcq2H2Qc.js"
+      ],
+      "use_dynamic_url": false
+    }
+  ]
+}
