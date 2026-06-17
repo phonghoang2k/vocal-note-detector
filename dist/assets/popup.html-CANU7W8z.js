@@ -7,6 +7,29 @@ const clarityValue = document.getElementById("clarity-value");
 const minPitchInput = document.getElementById("min-pitch");
 const maxPitchInput = document.getElementById("max-pitch");
 let settings = { ...DEFAULT_SETTINGS };
+const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const MIN_MIDI = 36;
+const MAX_MIDI = 96;
+function midiToHz(midi) {
+  return 440 * 2 ** ((midi - 69) / 12);
+}
+function midiToLabel(midi) {
+  const octave = Math.floor(midi / 12) - 1;
+  return `${NOTE_NAMES[midi % 12]}${octave}`;
+}
+function hzToNearestMidi(hz) {
+  const midi = Math.round(12 * Math.log2(hz / 440) + 69);
+  return Math.max(MIN_MIDI, Math.min(MAX_MIDI, midi));
+}
+function fillPitchOptions() {
+  const options = [];
+  for (let midi = MIN_MIDI; midi <= MAX_MIDI; midi++) {
+    options.push(`<option value="${midi}">${midiToLabel(midi)}</option>`);
+  }
+  const markup = options.join("");
+  minPitchInput.innerHTML = markup;
+  maxPitchInput.innerHTML = markup;
+}
 function setActive(active) {
   settings.active = active;
   toggleRow.classList.toggle("active", active);
@@ -43,16 +66,30 @@ claritySlider.addEventListener("input", () => {
   sendToContentScript({ type: "SETTINGS_UPDATE", settings: { clarityThreshold: v } });
 });
 function onPitchRangeChange() {
-  const min = parseInt(minPitchInput.value);
-  const max = parseInt(maxPitchInput.value);
-  if (min >= max) return;
-  settings.minPitch = min;
-  settings.maxPitch = max;
-  chrome.storage.sync.set({ minPitch: min, maxPitch: max });
-  sendToContentScript({ type: "SETTINGS_UPDATE", settings: { minPitch: min, maxPitch: max } });
+  let minMidi = parseInt(minPitchInput.value, 10);
+  let maxMidi = parseInt(maxPitchInput.value, 10);
+  if (minMidi >= maxMidi) {
+    if (document.activeElement === minPitchInput) {
+      minMidi = maxMidi - 1;
+      minPitchInput.value = String(minMidi);
+    } else {
+      maxMidi = minMidi + 1;
+      maxPitchInput.value = String(maxMidi);
+    }
+  }
+  const minHz = midiToHz(minMidi);
+  const maxHz = midiToHz(maxMidi);
+  settings.minPitch = minHz;
+  settings.maxPitch = maxHz;
+  chrome.storage.sync.set({ minPitch: minHz, maxPitch: maxHz });
+  sendToContentScript({
+    type: "SETTINGS_UPDATE",
+    settings: { minPitch: minHz, maxPitch: maxHz }
+  });
 }
 minPitchInput.addEventListener("change", onPitchRangeChange);
 maxPitchInput.addEventListener("change", onPitchRangeChange);
+fillPitchOptions();
 chrome.storage.sync.get(["active", "clarityThreshold", "minPitch", "maxPitch"]).then((stored) => {
   settings = {
     active: Boolean(stored.active),
@@ -63,7 +100,8 @@ chrome.storage.sync.get(["active", "clarityThreshold", "minPitch", "maxPitch"]).
   setActive(settings.active);
   claritySlider.value = String(settings.clarityThreshold);
   clarityValue.textContent = settings.clarityThreshold.toFixed(2);
-  minPitchInput.value = String(settings.minPitch);
-  maxPitchInput.value = String(settings.maxPitch);
+  minPitchInput.value = String(hzToNearestMidi(settings.minPitch));
+  maxPitchInput.value = String(hzToNearestMidi(settings.maxPitch));
+  onPitchRangeChange();
 });
-//# sourceMappingURL=popup.html-CNgiitdT.js.map
+//# sourceMappingURL=popup.html-CANU7W8z.js.map

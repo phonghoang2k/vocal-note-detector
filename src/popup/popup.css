@@ -197,7 +197,7 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
   font-size: 10px;
   color: var(--muted);
 }
-.range-field input[type="number"] {
+.range-field select {
   width: 100%;
   background: rgba(255,255,255,0.05);
   border: 1px solid var(--border);
@@ -208,8 +208,9 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
   font-family: 'SF Mono', 'Fira Code', monospace;
   outline: none;
   transition: border-color 150ms;
+  appearance: none;
 }
-.range-field input[type="number"]:focus {
+.range-field select:focus {
   border-color: rgba(34,211,238,0.5);
 }
 
